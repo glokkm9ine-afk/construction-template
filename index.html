@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-config="hero.title">Apex Construction | Building Excellence That Lasts Generations</title>
+
+    <!-- Load config FIRST so all data is ready before DOM renders -->
+    <script src="config.js"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ============================================
+           CSS VARIABLES — SET FROM CONFIG
+           ============================================ */
+        :root {
+            --primary-color: var(--cfg-primary, #fbbf24);
+            --primary-dark: var(--cfg-primary-dark, #d97706);
+            --primary-light: var(--cfg-primary-light, #fcd34d);
+            --accent-gradient: linear-gradient(135deg, var(--cfg-primary, #fbbf24) 0%, var(--cfg-primary-dark, #f59e0b) 50%, var(--cfg-primary-dark, #d97706) 100%);
+            --dark-bg: var(--cfg-dark-bg, #0f172a);
+            --dark-bg-secondary: var(--cfg-dark-bg-secondary, #1e293b);
+            --dark-bg-tertiary: var(--cfg-dark-bg-tertiary, #334155);
+            --dark-card: var(--cfg-dark-bg-secondary, #1e293b);
+            --text-primary: var(--cfg-text-primary, #ffffff);
+            --text-secondary: var(--cfg-text-secondary, #94a3b8);
+            --text-muted: var(--cfg-text-muted, #64748b);
+            --glass-bg: rgba(30, 41, 59, 0.7);
+            --glass-border: rgba(251, 191, 36, 0.1);
+            --section-padding: 100px 0;
+            --container-max: 1400px;
+            --transition-smooth: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-fast: all 0.3s ease;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--text-primary);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, h4, h5, h6 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; line-height: 1.2; }
+        a { text-decoration: none; color: inherit; }
+        img { max-width: 100%; height: auto; }
+        .container { max-width: var(--container-max); margin: 0 auto; padding: 0 24px; }
+
+        /* Grain Overlay */
+        .grain-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 9999; opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+        }
+
+        /* Navbar */
+        .navbar { position: fixed; top: 0; left: 0; width: 100%; z-index: 1000; padding: 20px 0; transition: var(--transition-smooth); }
+        .navbar.scrolled { background: var(--glass-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid var(--glass-border); padding: 15px 0; }
+        .navbar .container { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; background: var(--accent-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .nav-links { display: flex; gap: 40px; list-style: none; }
+        .nav-links a { font-size: 15px; font-weight: 500; color: var(--text-secondary); transition: var(--transition-fast); position: relative; }
+        .nav-links a::after { content: ''; position: absolute; bottom: -5px; left: 0; width: 0; height: 2px; background: var(--accent-gradient); transition: var(--transition-fast); }
+        .nav-links a:hover { color: var(--text-primary); }
+        .nav-links a:hover::after { width: 100%; }
+        .nav-cta { padding: 12px 28px; background: var(--accent-gradient); color: var(--dark-bg); font-weight: 600; font-size: 14px; border-radius: 50px; transition: var(--transition-smooth); box-shadow: 0 4px 20px rgba(251, 191, 36, 0.3); }
+        .nav-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(251, 191, 36, 0.4); }
+        .mobile-menu-btn { display: none; flex-direction: column; gap: 6px; cursor: pointer; padding: 10px; }
+        .mobile-menu-btn span { width: 28px; height: 2px; background: var(--text-primary); transition: var(--transition-fast); }
+
+        /* Hero */
+        .hero { position: relative; min-height: 100vh; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .hero-bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-size: cover; background-position: center; background-attachment: fixed; }
+        .hero-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(180deg, rgba(15, 23, 42, 0.7) 0%, rgba(15, 23, 42, 0.5) 50%, rgba(15, 23, 42, 0.9) 100%); }
+        .hero-content { position: relative; z-index: 10; text-align: center; max-width: 900px; padding: 0 24px; }
+        .hero-badge { display: inline-block; padding: 8px 20px; background: var(--glass-bg); backdrop-filter: blur(10px); border: 1px solid var(--glass-border); border-radius: 50px; font-size: 14px; font-weight: 500; color: var(--primary-light); margin-bottom: 30px; animation: fadeInDown 1s ease; }
+        .hero h1 { font-size: clamp(42px, 7vw, 80px); margin-bottom: 24px; animation: fadeInUp 1s ease 0.2s both; }
+        .hero h1 span { background: var(--accent-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .hero-subtitle { font-size: clamp(18px, 2.5vw, 22px); color: var(--text-secondary); max-width: 650px; margin: 0 auto 40px; animation: fadeInUp 1s ease 0.4s both; }
+        .hero-buttons { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; animation: fadeInUp 1s ease 0.6s both; }
+        .btn-primary { padding: 16px 40px; background: var(--accent-gradient); color: var(--dark-bg); font-weight: 700; font-size: 15px; border-radius: 50px; transition: var(--transition-smooth); box-shadow: 0 4px 25px rgba(251, 191, 36, 0.4); display: inline-flex; align-items: center; gap: 10px; }
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 8px 40px rgba(251, 191, 36, 0.5); }
+        .btn-secondary { padding: 16px 40px; background: transparent; color: var(--text-primary); font-weight: 600; font-size: 15px; border-radius: 50px; border: 2px solid rgba(255, 255, 255, 0.2); transition: var(--transition-smooth); display: inline-flex; align-items: center; gap: 10px; }
+        .btn-secondary:hover { border-color: var(--primary-color); background: rgba(251, 191, 36, 0.1); }
+        .scroll-indicator { position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); animation: bounce 2s infinite; }
+        .scroll-indicator span { display: block; width: 30px; height: 50px; border: 2px solid rgba(255, 255, 255, 0.3); border-radius: 20px; position: relative; }
+        .scroll-indicator span::before { content: ''; position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: 6px; height: 6px; background: var(--primary-color); border-radius: 50%; animation: scrollDot 2s infinite; }
+
+        /* Trust Stats */
+        .trust-stats { padding: 80px 0; background: var(--dark-bg-secondary); border-top: 1px solid var(--glass-border); border-bottom: 1px solid var(--glass-border); }
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 60px; text-align: center; }
+        .stat-item { position: relative; }
+        .stat-item::after { content: ''; position: absolute; right: -30px; top: 50%; transform: translateY(-50%); width: 1px; height: 60px; background: var(--glass-border); }
+        .stat-item:last-child::after { display: none; }
+        .stat-number { font-family: 'Space Grotesk', sans-serif; font-size: 56px; font-weight: 700; background: var(--accent-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; line-height: 1; margin-bottom: 10px; }
+        .stat-label { font-size: 16px; color: var(--text-secondary); font-weight: 500; }
+
+        /* Services */
+        .services { padding: var(--section-padding); background: var(--dark-bg); }
+        .section-header { text-align: center; max-width: 700px; margin: 0 auto 70px; }
+        .section-tag { display: inline-block; padding: 6px 16px; background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.2); border-radius: 50px; font-size: 13px; font-weight: 600; color: var(--primary-color); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 20px; }
+        .section-title { font-size: clamp(36px, 5vw, 52px); margin-bottom: 20px; }
+        .section-subtitle { font-size: 18px; color: var(--text-secondary); }
+        .services-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; }
+        .service-card { background: var(--glass-bg); backdrop-filter: blur(20px); border: 1px solid var(--glass-border); border-radius: 24px; padding: 40px 30px; text-align: center; transition: var(--transition-smooth); position: relative; overflow: hidden; }
+        .service-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--accent-gradient); opacity: 0; transition: var(--transition-smooth); }
+        .service-card:hover { transform: translateY(-10px); border-color: rgba(251, 191, 36, 0.3); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); }
+        .service-card:hover::before { opacity: 0.05; }
+        .service-icon { width: 80px; height: 80px; margin: 0 auto 24px; background: rgba(251, 191, 36, 0.1); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 36px; transition: var(--transition-smooth); }
+        .service-card:hover .service-icon { background: var(--accent-gradient); transform: scale(1.1); }
+        .service-card h3 { font-size: 22px; margin-bottom: 12px; }
+        .service-card p { font-size: 15px; color: var(--text-secondary); line-height: 1.7; }
+
+        /* Projects */
+        .projects { padding: var(--section-padding); background: var(--dark-bg-secondary); }
+        .projects-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
+        .project-card { position: relative; border-radius: 20px; overflow: hidden; aspect-ratio: 4/3; cursor: pointer; }
+        .project-card:first-child { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
+        .project-image { width: 100%; height: 100%; object-fit: cover; transition: var(--transition-smooth); }
+        .project-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(180deg, transparent 0%, rgba(15, 23, 42, 0.3) 50%, rgba(15, 23, 42, 0.9) 100%); opacity: 0; transition: var(--transition-smooth); display: flex; flex-direction: column; justify-content: flex-end; padding: 30px; }
+        .project-card:hover .project-overlay { opacity: 1; }
+        .project-card:hover .project-image { transform: scale(1.1); }
+        .project-category { font-size: 12px; font-weight: 600; color: var(--primary-color); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+        .project-title { font-size: 24px; margin-bottom: 8px; }
+        .project-location { font-size: 14px; color: var(--text-secondary); }
+
+        /* About */
+        .about { padding: var(--section-padding); background: var(--dark-bg); }
+        .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+        .about-image-wrapper { position: relative; }
+        .about-image { width: 100%; height: 500px; object-fit: cover; border-radius: 24px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4); }
+        .about-badge { position: absolute; bottom: -30px; right: -30px; background: var(--accent-gradient); padding: 30px 40px; border-radius: 20px; text-align: center; box-shadow: 0 20px 50px rgba(251, 191, 36, 0.3); }
+        .about-badge-number { font-family: 'Space Grotesk', sans-serif; font-size: 48px; font-weight: 700; color: var(--dark-bg); line-height: 1; }
+        .about-badge-text { font-size: 14px; font-weight: 600; color: var(--dark-bg); }
+        .about-content h2 { font-size: clamp(36px, 4vw, 48px); margin-bottom: 24px; }
+        .about-content h2 span { background: var(--accent-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .about-text { font-size: 17px; color: var(--text-secondary); margin-bottom: 30px; }
+        .trust-badges { display: flex; gap: 20px; margin-bottom: 40px; flex-wrap: wrap; }
+        .trust-badge { display: flex; align-items: center; gap: 10px; padding: 12px 20px; background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 12px; font-size: 14px; font-weight: 500; }
+        .trust-badge-icon { width: 24px; height: 24px; background: var(--accent-gradient); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; }
+
+        /* Why Us */
+        .why-us { padding: var(--section-padding); background: var(--dark-bg-secondary); }
+        .why-us-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; }
+        .why-us-card { text-align: center; padding: 40px 25px; background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 20px; transition: var(--transition-smooth); }
+        .why-us-card:hover { transform: translateY(-8px); border-color: rgba(251, 191, 36, 0.2); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3); }
+        .why-us-icon { width: 70px; height: 70px; margin: 0 auto 24px; background: rgba(251, 191, 36, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 30px; transition: var(--transition-smooth); }
+        .why-us-card:hover .why-us-icon { background: var(--accent-gradient); transform: scale(1.1); }
+        .why-us-card h3 { font-size: 20px; margin-bottom: 12px; }
+        .why-us-card p { font-size: 15px; color: var(--text-secondary); }
+
+        /* Testimonials */
+        .testimonials { padding: var(--section-padding); background: var(--dark-bg); overflow: hidden; }
+        .testimonials-slider { position: relative; max-width: 900px; margin: 0 auto; }
+        .testimonial-track { display: flex; transition: transform 0.5s ease; }
+        .testimonial-card { min-width: 100%; padding: 50px; background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 24px; text-align: center; }
+        .testimonial-stars { display: flex; justify-content: center; gap: 5px; margin-bottom: 24px; color: var(--primary-color); font-size: 20px; }
+        .testimonial-text { font-size: 20px; color: var(--text-primary); font-style: italic; line-height: 1.8; margin-bottom: 30px; }
+        .testimonial-author { display: flex; align-items: center; justify-content: center; gap: 16px; }
+        .testimonial-avatar { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; }
+        .testimonial-info h4 { font-size: 18px; margin-bottom: 4px; }
+        .testimonial-info span { font-size: 14px; color: var(--text-secondary); }
+        .slider-controls { display: flex; justify-content: center; gap: 15px; margin-top: 40px; }
+        .slider-btn { width: 50px; height: 50px; border-radius: 50%; background: var(--glass-bg); border: 1px solid var(--glass-border); color: var(--text-primary); cursor: pointer; transition: var(--transition-fast); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+        .slider-btn:hover { background: var(--accent-gradient); color: var(--dark-bg); border-color: var(--primary-color); }
+        .slider-dots { display: flex; justify-content: center; gap: 10px; margin-top: 30px; }
+        .slider-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--glass-border); cursor: pointer; transition: var(--transition-fast); }
+        .slider-dot.active { background: var(--primary-color); transform: scale(1.2); }
+
+        /* CTA */
+        .cta { padding: 120px 0; background: linear-gradient(135deg, rgba(251, 191, 36, 0.1) 0%, rgba(15, 23, 42, 1) 100%); position: relative; overflow: hidden; }
+        .cta::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle at center, rgba(251, 191, 36, 0.05) 0%, transparent 50%); }
+        .cta-content { position: relative; text-align: center; max-width: 800px; margin: 0 auto; }
+        .cta h2 { font-size: clamp(40px, 6vw, 64px); margin-bottom: 24px; }
+        .cta h2 span { background: var(--accent-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .cta-text { font-size: 20px; color: var(--text-secondary); margin-bottom: 40px; }
+
+        /* Contact */
+        .contact { padding: var(--section-padding); background: var(--dark-bg-secondary); }
+        .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; }
+        .contact-info h2 { font-size: clamp(36px, 4vw, 48px); margin-bottom: 20px; }
+        .contact-info > p { font-size: 17px; color: var(--text-secondary); margin-bottom: 40px; }
+        .contact-details { display: flex; flex-direction: column; gap: 24px; }
+        .contact-item { display: flex; align-items: flex-start; gap: 16px; }
+        .contact-icon { width: 50px; height: 50px; background: rgba(251, 191, 36, 0.1); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+        .contact-item-content h4 { font-size: 16px; margin-bottom: 4px; }
+        .contact-item-content p { font-size: 15px; color: var(--text-secondary); white-space: pre-line; }
+        .contact-item-content a { color: var(--text-secondary); transition: var(--transition-fast); }
+        .contact-item-content a:hover { color: var(--primary-color); }
+        .contact-form { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 24px; padding: 50px; }
+        .form-group { margin-bottom: 24px; }
+        .form-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; color: var(--text-secondary); }
+        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 16px 20px; background: rgba(15, 23, 42, 0.5); border: 1px solid var(--glass-border); border-radius: 12px; color: var(--text-primary); font-family: 'Outfit', sans-serif; font-size: 15px; transition: var(--transition-fast); }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus { outline: none; border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.1); }
+        .form-group textarea { resize: vertical; min-height: 120px; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .form-submit { width: 100%; padding: 18px; background: var(--accent-gradient); color: var(--dark-bg); font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 16px; border: none; border-radius: 12px; cursor: pointer; transition: var(--transition-smooth); box-shadow: 0 4px 25px rgba(251, 191, 36, 0.3); }
+        .form-submit:hover { transform: translateY(-2px); box-shadow: 0 8px 35px rgba(251, 191, 36, 0.4); }
+        .map-placeholder { margin-top: 40px; height: 200px; background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 16px; display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 14px; }
+
+        /* Footer */
+        .footer { padding: 80px 0 30px; background: var(--dark-bg); border-top: 1px solid var(--glass-border); }
+        .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 60px; margin-bottom: 60px; }
+        .footer-brand .logo { font-size: 32px; margin-bottom: 20px; display: inline-block; }
+        .footer-brand p { font-size: 15px; color: var(--text-secondary); line-height: 1.8; }
+        .footer-social { display: flex; gap: 12px; margin-top: 24px; }
+        .footer-social a { width: 44px; height: 44px; background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--text-secondary); transition: var(--transition-fast); }
+        .footer-social a:hover { background: var(--accent-gradient); color: var(--dark-bg); border-color: var(--primary-color); }
+        .footer-column h4 { font-size: 16px; margin-bottom: 24px; color: var(--text-primary); }
+        .footer-column ul { list-style: none; }
+        .footer-column ul li { margin-bottom: 12px; }
+        .footer-column ul a { font-size: 15px; color: var(--text-secondary); transition: var(--transition-fast); }
+        .footer-column ul a:hover { color: var(--primary-color); }
+        .footer-bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 30px; border-top: 1px solid var(--glass-border); font-size: 14px; color: var(--text-muted); }
+        .footer-bottom a { color: var(--primary-color); }
+
+        /* Floating Buttons */
+        .floating-buttons { position: fixed; bottom: 30px; right: 30px; display: flex; flex-direction: column; gap: 15px; z-index: 999; }
+        .float-btn { width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; color: white; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3); transition: var(--transition-smooth); cursor: pointer; border: none; }
+        .float-btn:hover { transform: scale(1.1); }
+        .whatsapp-btn { background: #25D366; }
+        .whatsapp-btn:hover { background: #20bd5a; box-shadow: 0 8px 40px rgba(37, 211, 102, 0.4); }
+        .call-btn { background: var(--accent-gradient); color: var(--dark-bg); }
+        .call-btn:hover { box-shadow: 0 8px 40px rgba(251, 191, 36, 0.5); }
+
+        /* Animations */
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes bounce { 0%, 20%, 50%, 80%, 100% { transform: translateX(-50%) translateY(0); } 40% { transform: translateX(-50%) translateY(-15px); } 60% { transform: translateX(-50%) translateY(-7px); } }
+        @keyframes scrollDot { 0% { opacity: 1; transform: translateX(-50%) translateY(0); } 100% { opacity: 0; transform: translateX(-50%) translateY(20px); } }
+        .reveal { opacity: 0; transform: translateY(50px); transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1); }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        /* Mobile Nav */
+        .mobile-nav { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--dark-bg); z-index: 998; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 30px; transform: translateX(-100%); transition: var(--transition-smooth); }
+        .mobile-nav.active { transform: translateX(0); }
+        .mobile-nav a { font-size: 28px; font-weight: 600; color: var(--text-primary); transition: var(--transition-fast); }
+        .mobile-nav a:hover { color: var(--primary-color); }
+        .mobile-nav-close { position: absolute; top: 30px; right: 30px; font-size: 32px; color: var(--text-primary); cursor: pointer; }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .services-grid, .why-us-grid { grid-template-columns: repeat(2, 1fr); }
+            .footer-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 992px) {
+            .nav-links, .nav-cta { display: none; }
+            .mobile-menu-btn { display: flex; }
+            .hero-content { padding-top: 100px; }
+            .stats-grid { grid-template-columns: 1fr; gap: 40px; }
+            .stat-item::after { display: none; }
+            .projects-grid { grid-template-columns: 1fr; }
+            .project-card:first-child { grid-column: span 1; grid-row: span 1; aspect-ratio: 4/3; }
+            .about-grid { grid-template-columns: 1fr; gap: 60px; }
+            .about-badge { right: 20px; bottom: -20px; }
+            .contact-grid { grid-template-columns: 1fr; gap: 60px; }
+            .footer-grid { grid-template-columns: 1fr; gap: 40px; }
+            .footer-bottom { flex-direction: column; gap: 15px; text-align: center; }
+        }
+        @media (max-width: 768px) {
+            :root { --section-padding: 80px 0; }
+            .services-grid, .why-us-grid { grid-template-columns: 1fr; }
+            .form-row { grid-template-columns: 1fr; }
+            .hero-buttons { flex-direction: column; align-items: center; }
+            .floating-buttons { bottom: 20px; right: 20px; }
+            .float-btn { width: 55px; height: 55px; font-size: 24px; }
+            .testimonial-card { padding: 30px 24px; }
+            .testimonial-text { font-size: 17px; }
+            .contact-form { padding: 30px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="grain-overlay"></div>
+
+    <!-- Mobile Nav -->
+    <nav class="mobile-nav" id="mobileNav">
+        <span class="mobile-nav-close" onclick="closeMobileNav()">&times;</span>
+        <a href="#home" onclick="closeMobileNav()">Home</a>
+        <a href="#services" onclick="closeMobileNav()">Services</a>
+        <a href="#projects" onclick="closeMobileNav()">Projects</a>
+        <a href="#about" onclick="closeMobileNav()">About</a>
+        <a href="#testimonials" onclick="closeMobileNav()">Testimonials</a>
+        <a href="#contact" onclick="closeMobileNav()">Contact</a>
+    </nav>
+
+    <!-- Navbar -->
+    <header class="navbar" id="navbar">
+        <div class="container">
+            <a href="#" class="logo" data-config="brand.logo">APEX</a>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#services">Services</a></li>
+                <li><a href="#projects">Projects</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#testimonials">Testimonials</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+            <a href="#contact" class="nav-cta" data-config="hero.ctaPrimary">Get Free Quote</a>
+            <div class="mobile-menu-btn" onclick="openMobileNav()"><span></span><span></span><span></span></div>
+        </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero" id="home">
+        <div class="hero-bg" id="heroBg"></div>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <div class="hero-badge" data-config="hero.badge">Trusted Since 2009</div>
+            <h1 data-config="hero.title">Building Excellence That <span data-config="hero.titleAccent">Lasts Generations</span></h1>
+            <p class="hero-subtitle" data-config="hero.subtitle">We craft exceptional spaces...</p>
+            <div class="hero-buttons">
+                <a href="#contact" class="btn-primary" data-config="hero.ctaPrimary">
+                    Get Free Quote
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </a>
+                <a href="#" class="btn-secondary" id="heroCallBtn" data-config="hero.ctaSecondary">
+                    Call Now
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>
+                </a>
+            </div>
+        </div>
+        <div class="scroll-indicator"><span></span></div>
+    </section>
+
+    <!-- Trust Stats -->
+    <section class="trust-stats">
+        <div class="container">
+            <div class="stats-grid" id="statsGrid"></div>
+        </div>
+    </section>
+
+    <!-- Services -->
+    <section class="services" id="services">
+        <div class="container">
+            <div class="section-header reveal">
+                <div class="section-tag">What We Do</div>
+                <h2 class="section-title" data-config="services.sectionTitle">Our Premium Services</h2>
+                <p class="section-subtitle" data-config="services.sectionSubtitle">From concept to completion, we deliver exceptional craftsmanship across every discipline of construction.</p>
+            </div>
+            <div class="services-grid" id="servicesGrid"></div>
+        </div>
+    </section>
+
+    <!-- Projects -->
+    <section class="projects" id="projects">
+        <div class="container">
+            <div class="section-header reveal">
+                <div class="section-tag">Our Portfolio</div>
+                <h2 class="section-title">Featured Projects</h2>
+                <p class="section-subtitle">A showcase of our finest work, demonstrating the breadth and quality of our construction expertise.</p>
+            </div>
+            <div class="projects-grid" id="projectsGrid"></div>
+        </div>
+    </section>
+
+    <!-- About -->
+    <section class="about" id="about">
+        <div class="container">
+            <div class="about-grid">
+                <div class="about-image-wrapper reveal">
+                    <img id="aboutImage" alt="Our Team" class="about-image">
+                    <div class="about-badge">
+                        <div class="about-badge-number" data-config="about.badgeNumber">15+</div>
+                        <div class="about-badge-text" data-config="about.badgeText">Years of Excellence</div>
+                    </div>
+                </div>
+                <div class="about-content reveal">
+                    <h2 data-config="about.title">Building Trust, <span data-config="about.titleAccent">One Project at a Time</span></h2>
+                    <div id="aboutTexts"></div>
+                    <div class="trust-badges" id="trustBadges"></div>
+                    <a href="#contact" class="btn-primary" data-config="about.ctaText">
+                        Learn More About Us
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Us -->
+    <section class="why-us">
+        <div class="container">
+            <div class="section-header reveal">
+                <div class="section-tag">Why Us</div>
+                <h2 class="section-title">Why Choose Us</h2>
+                <p class="section-subtitle">We don't just build structures — we build relationships, trust, and legacies.</p>
+            </div>
+            <div class="why-us-grid" id="whyUsGrid"></div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="testimonials" id="testimonials">
+        <div class="container">
+            <div class="section-header reveal">
+                <div class="section-tag">Client Stories</div>
+                <h2 class="section-title">What Our Clients Say</h2>
+            </div>
+            <div class="testimonials-slider reveal">
+                <div class="testimonial-track" id="testimonialTrack"></div>
+                <div class="slider-controls">
+                    <button class="slider-btn" onclick="prevSlide()">←</button>
+                    <button class="slider-btn" onclick="nextSlide()">→</button>
+                </div>
+                <div class="slider-dots" id="sliderDots"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta">
+        <div class="container">
+            <div class="cta-content reveal">
+                <h2 data-config="cta.title">Ready to <span data-config="cta.titleAccent">Build Your Vision</span>?</h2>
+                <p class="cta-text" data-config="cta.text">Let's discuss your next construction project...</p>
+                <a href="#contact" class="btn-primary" data-config="cta.buttonText">
+                    Start Your Project Today
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact -->
+    <section class="contact" id="contact">
+        <div class="container">
+            <div class="contact-grid">
+                <div class="contact-info reveal">
+                    <h2 data-config="contactInfo.title">Let's Build Something <span style="background: var(--accent-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;" data-config="contactInfo.titleAccent">Together</span></h2>
+                    <p data-config="contactInfo.description">Whether you're planning a commercial development...</p>
+                    <div class="contact-details">
+                        <div class="contact-item">
+                            <div class="contact-icon">📍</div>
+                            <div class="contact-item-content">
+                                <h4>Visit Our Office</h4>
+                                <p data-config="contact.address">1234 Construction Way, Suite 500\nDenver, CO 80202</p>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <div class="contact-icon">📞</div>
+                            <div class="contact-item-content">
+                                <h4>Call Us</h4>
+                                <p><a href="#" id="contactPhoneLink" data-config="contact.phone">+1 303 555-1234</a></p>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <div class="contact-icon">✉️</div>
+                            <div class="contact-item-content">
+                                <h4>Email Us</h4>
+                                <p><a href="#" id="contactEmailLink" data-config="contact.email">info@apexconstruction.com</a></p>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <div class="contact-icon">🕐</div>
+                            <div class="contact-item-content">
+                                <h4>Business Hours</h4>
+                                <p data-config="contact.hours">Mon - Fri: 7:00 AM - 6:00 PM\nSat: 8:00 AM - 2:00 PM</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="map-placeholder" id="mapPlaceholder">📍 Google Maps Integration Available</div>
+                </div>
+                <div class="contact-form reveal">
+                    <form id="contactForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="firstName">First Name</label>
+                                <input type="text" id="firstName" name="firstName" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="lastName">Last Name</label>
+                                <input type="text" id="lastName" name="lastName" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="email">Email Address</label>
+                                <input type="email" id="email" name="email" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="phone">Phone Number</label>
+                                <input type="tel" id="phone" name="phone">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="service">Service Interested In</label>
+                            <select id="service" name="service">
+                                <option value="">Select a service</option>
+                                <option value="commercial">Commercial Construction</option>
+                                <option value="residential">Residential Building</option>
+                                <option value="renovation">Renovation & Remodeling</option>
+                                <option value="management">Project Management</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="message">Tell Us About Your Project</label>
+                            <textarea id="message" name="message" rows="5" placeholder="Describe your project details, timeline, and any specific requirements..."></textarea>
+                        </div>
+                        <button type="submit" class="form-submit" data-config="contactForm.buttonText">Send Message</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="#" class="logo" data-config="brand.logo">APEX</a>
+                    <p data-config="footer.description">Building excellence that lasts generations...</p>
+                    <div class="footer-social" id="footerSocial"></div>
+                </div>
+                <div class="footer-column">
+                    <h4>Services</h4>
+                    <ul>
+                        <li><a href="#services">Commercial</a></li>
+                        <li><a href="#services">Residential</a></li>
+                        <li><a href="#services">Renovation</a></li>
+                        <li><a href="#services">Project Management</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h4>Company</h4>
+                    <ul>
+                        <li><a href="#about">About Us</a></li>
+                        <li><a href="#projects">Projects</a></li>
+                        <li><a href="#testimonials">Testimonials</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h4>Contact</h4>
+                    <ul>
+                        <li><a href="#" id="footerPhone" data-config="contact.phone">+1 303 555-1234</a></li>
+                        <li><a href="#" id="footerEmail" data-config="contact.email">info@apexconstruction.com</a></li>
+                        <li><a href="#" data-config="contact.address">1234 Construction Way</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p data-config="footer.copyright">© 2024 Apex Construction. All rights reserved.</p>
+                <p data-config="footer.tagline">Designed with ❤️ for exceptional buildings</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Floating Buttons -->
+    <div class="floating-buttons">
+        <a href="#" target="_blank" id="whatsappBtn" class="float-btn whatsapp-btn" aria-label="WhatsApp">💬</a>
+        <a href="#" id="callBtn" class="float-btn call-btn" aria-label="Call Us">📞</a>
+    </div>
+
+    <script>
+        // ============================================
+        // CONFIG INITIALIZATION
+        // ============================================
+
+        (function initFromConfig() {
+            if (typeof CLIENT === 'undefined') return;
+
+            // --- Set CSS Variables ---
+            const root = document.documentElement;
+            root.style.setProperty('--cfg-primary', CLIENT.colors.primary);
+            root.style.setProperty('--cfg-primary-dark', CLIENT.colors.primaryDark);
+            root.style.setProperty('--cfg-primary-light', CLIENT.colors.primaryLight);
+            root.style.setProperty('--cfg-dark-bg', CLIENT.colors.darkBg);
+            root.style.setProperty('--cfg-dark-bg-secondary', CLIENT.colors.darkBgSecondary);
+            root.style.setProperty('--cfg-dark-bg-tertiary', CLIENT.colors.darkBgTertiary);
+            root.style.setProperty('--cfg-text-primary', CLIENT.colors.textPrimary);
+            root.style.setProperty('--cfg-text-secondary', CLIENT.colors.textSecondary);
+            root.style.setProperty('--cfg-text-muted', CLIENT.colors.textMuted);
+
+            // --- Generic data-config attribute replacement ---
+            document.querySelectorAll('[data-config]').forEach(el => {
+                const key = el.getAttribute('data-config');
+                const val = getNestedValue(key, CLIENT);
+                if (val !== undefined) el.textContent = val;
+            });
+
+            // --- Hero background image ---
+            const heroBg = document.getElementById('heroBg');
+            if (heroBg && CLIENT.hero.image) heroBg.style.backgroundImage = `url('${CLIENT.hero.image}')`;
+
+            // --- Hero call button href ---
+            const heroCallBtn = document.getElementById('heroCallBtn');
+            if (heroCallBtn && CLIENT.contact.phone) heroCallBtn.href = `tel:${CLIENT.contact.phone.replace(/\s/g, '')}`;
+
+            // --- Trust Stats ---
+            const statsGrid = document.getElementById('statsGrid');
+            if (statsGrid && CLIENT.stats) {
+                statsGrid.innerHTML = CLIENT.stats.map(s => `
+                    <div class="stat-item reveal">
+                        <div class="stat-number" data-target="${s.number}">0</div>
+                        <div class="stat-label">${s.label}</div>
+                    </div>
+                `).join('');
+            }
+
+            // --- Services ---
+            const servicesGrid = document.getElementById('servicesGrid');
+            if (servicesGrid && CLIENT.services) {
+                servicesGrid.innerHTML = CLIENT.services.map(s => `
+                    <div class="service-card reveal">
+                        <div class="service-icon">${s.icon}</div>
+                        <h3>${s.title}</h3>
+                        <p>${s.description}</p>
+                    </div>
+                `).join('');
+            }
+
+            // --- Projects ---
+            const projectsGrid = document.getElementById('projectsGrid');
+            if (projectsGrid && CLIENT.projects) {
+                projectsGrid.innerHTML = CLIENT.projects.map(p => `
+                    <div class="project-card reveal${p.featured ? ' featured' : ''}">
+                        <img src="${p.image}" alt="${p.title}" class="project-image">
+                        <div class="project-overlay">
+                            <div class="project-category">${p.category}</div>
+                            <h3 class="project-title">${p.title}</h3>
+                            <p class="project-location">${p.location}</p>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // --- About ---
+            const aboutImage = document.getElementById('aboutImage');
+            if (aboutImage && CLIENT.about.image) aboutImage.src = CLIENT.about.image;
+
+            const aboutTexts = document.getElementById('aboutTexts');
+            if (aboutTexts && CLIENT.about.paragraphs) {
+                aboutTexts.innerHTML = CLIENT.about.paragraphs.map(p => `<p class="about-text">${p}</p>`).join('');
+            }
+
+            const trustBadges = document.getElementById('trustBadges');
+            if (trustBadges && CLIENT.about.trustBadges) {
+                trustBadges.innerHTML = CLIENT.about.trustBadges.map(b => `
+                    <div class="trust-badge">
+                        <div class="trust-badge-icon">✓</div>
+                        <span>${b}</span>
+                    </div>
+                `).join('');
+            }
+
+            // --- Why Us ---
+            const whyUsGrid = document.getElementById('whyUsGrid');
+            if (whyUsGrid && CLIENT.whyUs) {
+                whyUsGrid.innerHTML = CLIENT.whyUs.map(w => `
+                    <div class="why-us-card reveal">
+                        <div class="why-us-icon">${w.icon}</div>
+                        <h3>${w.title}</h3>
+                        <p>${w.description}</p>
+                    </div>
+                `).join('');
+            }
+
+            // --- Testimonials ---
+            const track = document.getElementById('testimonialTrack');
+            const dots = document.getElementById('sliderDots');
+            if (track && CLIENT.testimonials) {
+                track.innerHTML = CLIENT.testimonials.map(t => `
+                    <div class="testimonial-card">
+                        <div class="testimonial-stars">${'★'.repeat(t.stars)}</div>
+                        <p class="testimonial-text">"${t.text}"</p>
+                        <div class="testimonial-author">
+                            <img src="${t.avatar}" alt="${t.name}" class="testimonial-avatar">
+                            <div class="testimonial-info">
+                                <h4>${t.name}</h4>
+                                <span>${t.company}</span>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            if (dots && CLIENT.testimonials) {
+                dots.innerHTML = CLIENT.testimonials.map((_, i) => `
+                    <div class="slider-dot${i === 0 ? ' active' : ''}" onclick="goToSlide(${i})"></div>
+                `).join('');
+                window.totalSlides = CLIENT.testimonials.length;
+            }
+
+            // --- Footer Social ---
+            const footerSocial = document.getElementById('footerSocial');
+            if (footerSocial && CLIENT.socials) {
+                footerSocial.innerHTML = `
+                    <a href="${CLIENT.socials.facebook || '#'}" aria-label="Facebook">f</a>
+                    <a href="${CLIENT.socials.instagram || '#'}" aria-label="Instagram">📷</a>
+                    <a href="${CLIENT.socials.linkedin || '#'}" aria-label="LinkedIn">in</a>
+                    <a href="${CLIENT.socials.twitter || '#'}" aria-label="Twitter">𝕏</a>
+                `;
+            }
+
+            // --- Contact links ---
+            const phoneLink = document.getElementById('contactPhoneLink');
+            if (phoneLink && CLIENT.contact.phone) phoneLink.href = `tel:${CLIENT.contact.phone.replace(/\s/g, '')}`;
+
+            const emailLink = document.getElementById('contactEmailLink');
+            if (emailLink && CLIENT.contact.email) emailLink.href = `mailto:${CLIENT.contact.email}`;
+
+            const footerPhone = document.getElementById('footerPhone');
+            if (footerPhone && CLIENT.contact.phone) footerPhone.href = `tel:${CLIENT.contact.phone.replace(/\s/g, '')}`;
+
+            const footerEmail = document.getElementById('footerEmail');
+            if (footerEmail && CLIENT.contact.email) footerEmail.href = `mailto:${CLIENT.contact.email}`;
+
+            // --- Floating buttons ---
+            const whatsappBtn = document.getElementById('whatsappBtn');
+            if (whatsappBtn && CLIENT.contact.whatsapp) whatsappBtn.href = `https://wa.me/${CLIENT.contact.whatsapp}`;
+
+            const callBtn = document.getElementById('callBtn');
+            if (callBtn && CLIENT.contact.phone) callBtn.href = `tel:${CLIENT.contact.phone.replace(/\s/g, '')}`;
+
+            // --- Map ---
+            const mapPlaceholder = document.getElementById('mapPlaceholder');
+            if (mapPlaceholder && CLIENT.mapUrl) {
+                mapPlaceholder.outerHTML = `<iframe src="${CLIENT.mapUrl}" width="100%" height="200" style="border:0; margin-top:40px; border-radius:16px;" allowfullscreen="" loading="lazy"></iframe>`;
+            }
+
+        })();
+
+        // --- Utility: get nested object value from dot-notation key ---
+        function getNestedValue(key, obj) {
+            return key.split('.').reduce((o, k) => (o ? o[k] : undefined), obj);
+        }
+
+        // ============================================
+        // NAVBAR SCROLL EFFECT
+        // ============================================
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            navbar.classList.toggle('scrolled', window.pageYOffset > 50);
+        });
+
+        // ============================================
+        // MOBILE NAV
+        // ============================================
+        function openMobileNav() { document.getElementById('mobileNav').classList.add('active'); document.body.style.overflow = 'hidden'; }
+        function closeMobileNav() { document.getElementById('mobileNav').classList.remove('active'); document.body.style.overflow = ''; }
+
+        // ============================================
+        // COUNTER ANIMATION
+        // ============================================
+        function animateCounters() {
+            document.querySelectorAll('.stat-number[data-target]').forEach(counter => {
+                const target = parseInt(counter.getAttribute('data-target'));
+                const duration = 2000;
+                const step = target / (duration / 16);
+                let current = 0;
+                const update = () => {
+                    current += step;
+                    counter.textContent = Math.floor(current) + '+';
+                    if (current < target) requestAnimationFrame(update);
+                    else counter.textContent = target + '+';
+                };
+                update();
+            });
+        }
+
+        // ============================================
+        // TESTIMONIAL SLIDER
+        // ============================================
+        let currentSlide = 0;
+        window.totalSlides = window.totalSlides || 3;
+        const track = document.getElementById('testimonialTrack');
+        const dots = document.querySelectorAll('.slider-dot');
+
+        function updateSlider() {
+            if (track) track.style.transform = `translateX(-${currentSlide * 100}%)`;
+            document.querySelectorAll('.slider-dot').forEach((d, i) => d.classList.toggle('active', i === currentSlide));
+        }
+        function nextSlide() { currentSlide = (currentSlide + 1) % window.totalSlides; updateSlider(); }
+        function prevSlide() { currentSlide = (currentSlide - 1 + window.totalSlides) % window.totalSlides; updateSlider(); }
+        function goToSlide(i) { currentSlide = i; updateSlider(); }
+        setInterval(nextSlide, 5000);
+
+        // ============================================
+        // SCROLL REVEAL
+        // ============================================
+        function revealOnScroll() {
+            document.querySelectorAll('.reveal').forEach(el => {
+                if (el.getBoundingClientRect().top < window.innerHeight - 150) el.classList.add('active');
+            });
+        }
+        const statsSection = document.querySelector('.trust-stats');
+        let statsAnimated = false;
+        new IntersectionObserver(entries => {
+            if (entries[0].isIntersecting && !statsAnimated) { animateCounters(); statsAnimated = true; }
+        }, { threshold: 0.5 }).observe(statsSection);
+        window.addEventListener('scroll', revealOnScroll);
+        window.addEventListener('load', revealOnScroll);
+
+        // ============================================
+        // SMOOTH SCROLL
+        // ============================================
+        document.querySelectorAll('a[href^="#"]').forEach(a => {
+            a.addEventListener('click', e => {
+                const t = document.querySelector(a.getAttribute('href'));
+                if (t) { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+            });
+        });
+
+        // ============================================
+        // FORM SUBMISSION
+        // ============================================
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Thank you for your message! We\'ll get back to you within 24 hours.');
+            this.reset();
+        });
+
+        // ============================================
+        // PARALLAX HERO
+        // ============================================
+        window.addEventListener('scroll', () => {
+            const hero = document.querySelector('.hero-bg');
+            if (hero) hero.style.transform = `translateY(${window.pageYOffset * 0.5}px)`;
+        });
+    </script>
+</body>
+</html>
